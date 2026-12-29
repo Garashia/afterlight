@@ -1,0 +1,24 @@
+Textures and HDRI from Poly Haven
+--------------------------------
+Both assets are released under CC0 1.0 Universal.
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Wood Table Worn
+Photography by Dimitrios Savva, processing by Rico Cilliers
+https://polyhaven.com/a/wood_table_worn
+https://api.polyhaven.com/files/wood_table_worn
+
+2048 × 2048 pixels. Source dimensions approximately 0.55 m × 0.55 m per repeat.
+  diff.jpg     wood_table_worn_diff_2k.jpg     diffuse color (sRGB)
+  nor_gl.jpg   wood_table_worn_nor_gl_2k.jpg   tangent-space normal (OpenGL)
+  arm.jpg      wood_table_worn_arm_2k.jpg      R occlusion, G roughness, B metalness
+  disp.jpg     wood_table_worn_disp_2k.jpg     surface height
+
+Studio Country Hall
+By Sergej Majboroda
+https://polyhaven.com/a/studio_country_hall
+https://api.polyhaven.com/files/studio_country_hall
+
+1024 × 512 pixels, linear equirectangular panorama.
+  studio.hdr   studio_country_hall_1k.hdr      Radiance RGBE

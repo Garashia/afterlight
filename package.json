@@ -1,0 +1,22 @@
+{
+  "name": "afterlight-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build --base=./",
+    "preview": "vite preview --host 127.0.0.1",
+    "offline": "npm run build && node tools/offline.mjs",
+    "test": "node tools/check-build.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "three-gpu-pathtracer": "0.0.24",
+    "three-mesh-bvh": "0.9.2"
+  },
+  "devDependencies": {
+    "vite": "7.3.1",
+    "playwright-core": "1.57.0"
+  }
+}
