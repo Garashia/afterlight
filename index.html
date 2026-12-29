@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#171412" />
     <title>Afterlight — Three.js 光と質感の実験室</title>
-    <script type="module" crossorigin src="./assets/index-Y5t3sURY.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BiDvXg4q.css">
+    <script type="module" crossorigin src="./assets/index-DJ43c9w6.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DdT9ko20.css">
   </head>
   <body>
     <main>
@@ -14,11 +14,13 @@
         id="scene"
         aria-label="真鍮のフィルターを付けたレンジファインダーカメラの3Dビュー。ドラッグで回転、スクロールでズーム"
       ></canvas>
+      <img id="still" alt="" hidden />
       <div class="shade"></div>
       <header>
         <button class="brand" id="about" aria-label="Afterlightについて" title="作品と操作方法">
           <i data-icon="iris"></i>Afterlight
         </button>
+        <span id="static-note" role="status" hidden>静止画プレビュー</span>
         <nav class="modes" aria-label="レンダラー">
           <button id="live" aria-pressed="true"><i data-icon="cube"></i>リアルタイム</button>
           <button id="trace" aria-pressed="false"><i data-icon="rays"></i>パストレース</button>
@@ -40,14 +42,22 @@
         <div class="divider"><span>現像前</span><i data-icon="arrows"></i><span>現像後</span></div>
         <input aria-label="比較の境界" id="boundary" type="range" min="6" max="94" value="50" />
       </div>
+      <nav id="styles" aria-label="描画スタイル">
+        <button data-style="photo" aria-pressed="true">フォトリアル</button>
+        <button data-style="toon" aria-pressed="false">トゥーン</button>
+        <button data-style="lowpoly" aria-pressed="false">ローポリ</button>
+        <button data-style="hybrid" aria-pressed="false" title="トゥーン＋ローポリ">ミックス</button>
+      </nav>
       <footer>
         <div id="angles" role="group" aria-label="アングル"></div>
-        <div class="guide">
-          <i data-icon="orbit"></i><span>ドラッグで回転</span><i class="sep"></i
-          ><span id="zoom">スクロールでズーム</span>
-        </div>
         <div class="controls">
-          <button id="lighting" aria-label="照明を選択" class="pill" aria-expanded="false" aria-controls="lights">
+          <button
+            id="lighting"
+            aria-label="照明を選択"
+            class="pill"
+            aria-expanded="false"
+            aria-controls="lights"
+          >
             <i data-icon="sun"></i><span id="mood">午後の窓辺</span><i data-icon="up"></i>
           </button>
           <button
@@ -84,21 +94,32 @@
           <strong>Afterlight</strong
           ><button class="close" aria-label="閉じる"><i data-icon="x"></i></button>
         </div>
-        <p>
-          35mmカメラの金属やガラス、机の木目を観察するThree.jsの実験室です。下の写真で視点を切り替え、ドラッグで回転、ピンチやホイールでズームできます。
+        <p id="static-info" hidden>
+          この環境では3D描画を開始できなかったため、同じ構図でレンダリングした静止画を表示しています。下のボタンで4種類のスタイルを比較できます。3D操作にはWebGL
+          2対応のブラウザが必要です。
         </p>
-        <h3>リアルタイム</h3>
-        <p>
-          木目の接写で「視差と自己影」を切り替えると、溝の見え方が変わります。「解析」では、光の散乱、遮蔽、深度、ピントを個別に確認できます。
-        </p>
-        <h3>パストレース</h3>
-        <p>
-          操作が止まると、反射や屈折を含む光の経路を計算します。1画素あたり128サンプルで停止します。卓上は実際の凹凸に切り替わり、空気の散乱と独自の薄膜処理は無効になります。
-        </p>
-        <h3>比較と保存</h3>
-        <p>
-          上部の分割ボタンで、同じ描画の現像前後を比較できます。両側に同じ露出とACESトーンマッピングを適用します。保存するPNGには操作パネルは入りません。
-        </p>
+        <div id="live-info">
+          <p>
+            35mmカメラの金属やガラス、机の木目を観察するThree.jsの実験室です。下の写真で視点を切り替え、ドラッグで回転、ピンチやホイールでズームできます。
+          </p>
+          <h3>描画スタイル</h3>
+          <p>
+            トゥーンは輪郭線と段階的な陰影、ローポリは角張った形と面ごとの陰影を描きます。ミックスはその両方です。トゥーンとミックスでは「調整
+            → 描画技法」で輪郭線と陰影の段数を変更できます。
+          </p>
+          <h3>リアルタイム</h3>
+          <p>
+            木目の接写で「視差と自己影」を切り替えると、溝の見え方が変わります。「解析」では、光の散乱、遮蔽、深度、ピントを個別に確認できます。
+          </p>
+          <h3>パストレース</h3>
+          <p>
+            パストレースはフォトリアル専用です。操作が止まると、反射や屈折を含む光の経路を計算します。1画素あたり128サンプルで停止します。卓上は実際の凹凸に切り替わり、空気の散乱と独自の薄膜処理は無効になります。
+          </p>
+          <h3>比較と保存</h3>
+          <p>
+            上部の分割ボタンで、同じ描画の現像前後を比較できます。フォトリアルでは両側にACESトーンマッピングを適用します。トゥーンとミックスでは右側に輪郭線が加わります。保存するPNGには操作パネルは入りません。
+          </p>
+        </div>
         <h3>素材・技術資料</h3>
         <p>
           <a href="https://polyhaven.com/a/Camera_01">Camera 01</a> ·
