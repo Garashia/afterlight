@@ -1,0 +1,14 @@
+Camera 01
+Artist: Rajil Jose Macatangay
+Source: https://polyhaven.com/a/Camera_01
+License: CC0 1.0 Universal (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+https://polyhaven.com/license
+
+This directory contains the original glTF 2.0 model and nine 2K JPEG textures
+from Poly Haven. Asset identifier: Camera_01. The 2K glTF manifest and all
+its dependencies were verified against the file list at:
+https://api.polyhaven.com/files/Camera_01
+
+The asset license covers the artwork. It does not grant trademark rights
+to any brands depicted or imply their endorsement of this demonstration.
