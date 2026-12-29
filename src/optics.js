@@ -1,3 +1,4 @@
+import inkShader from './glsl/ink.glsl?raw'
 import inspect from './glsl/inspect.glsl?raw'
 import halation from './glsl/halation.glsl?raw'
 import denoise from './glsl/denoise.glsl?raw'
@@ -33,6 +34,9 @@ export function optics(renderer, camera, studio) {
   const volume = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false })
   const u = (v) => ({ value: v })
   const uniforms = {
+    look: u(0),
+    daylight: u(0),
+    ink: u(1),
     diagnostic: u(0),
     src: u(null),
     samples: u(0),
@@ -66,7 +70,10 @@ export function optics(renderer, camera, studio) {
   }
   const scatter = pass(air, uniforms),
     grade = pass(
-      compose.replace('// INSPECT', inspect).replace('// HALATION', halation),
+      compose
+        .replace('// INSPECT', inspect)
+        .replace('// HALATION', halation)
+        .replace('// INK', inkShader),
       uniforms,
       true,
     )

@@ -190,5 +190,18 @@ export async function studio(renderer, step) {
     renderer.shadowMap.needsUpdate = true
   }
   light(0)
-  return { scene, params, lens, sun, wood, displace, opaque, light, contact, filter: filter.scene }
+  return {
+    scene,
+    group,
+    woodPBR: wood.material,
+    params,
+    lens,
+    sun,
+    wood,
+    displace,
+    opaque,
+    light,
+    contact,
+    filter: filter.scene,
+  }
 }

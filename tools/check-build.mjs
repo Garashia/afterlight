@@ -10,7 +10,7 @@ const files = [
   ),
   ...[...model.buffers, ...model.images].map((item) => 'assets/hero/' + item.uri),
   'assets/filter.glb',
-  'assets/cover.jpg',
+  ...['cover', 'toon', 'lowpoly', 'hybrid'].map((n) => 'assets/' + n + '.jpg'),
   'assets/hero/SOURCE.txt',
   'assets/studio/CREDITS.txt',
   'NOTICES.txt',

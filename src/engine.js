@@ -2,6 +2,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { WebGLPathTracer, PhysicalCamera } from 'three-gpu-pathtracer'
 import { studio, moods } from './studio.js'
+import { illustrators } from './styles.js'
 import { optics } from './optics.js'
 
 const V = (...v) => new T.Vector3(...v)
@@ -55,6 +56,7 @@ export async function engine(canvas, step, status, changed) {
   r.shadowMap.autoUpdate = false
   r.toneMapping = T.ACESFilmicToneMapping
   const world = await studio(r, step)
+  const styleScene = illustrators(r, world)
   const camera = new PhysicalCamera(34, 1, 0.004, 4)
   const controls = new OrbitControls(camera, canvas)
   controls.enablePan = false
@@ -70,6 +72,9 @@ export async function engine(canvas, step, status, changed) {
     view: 0,
     mood: 0,
     mode: 'live',
+    style: 0,
+    ink: 1,
+    bands: 3,
     exposure: 0,
     aperture: 9,
     focus: 0,
@@ -148,9 +153,13 @@ export async function engine(canvas, step, status, changed) {
           )
     camera.fStop = s.dof ? s.aperture : Infinity
     camera.apertureBlades = 9
+    styleScene(s)
+    u.look.value = s.style
+    u.ink.value = s.ink
+    u.daylight.value = s.mood
     u.diagnostic.value = s.mode === 'trace' ? 0 : s.diagnostic
     u.density.value = moods[s.mood].fog
-    u.fogOn.value = s.fog
+    u.fogOn.value = s.style === 0 && s.fog
     u.dofOn.value = s.dof
     u.aoOn.value = s.ao
     u.glowOn.value = s.glow
@@ -164,6 +173,13 @@ export async function engine(canvas, step, status, changed) {
   }
   function apply(key, value) {
     s[key] = value
+    if (key === 'style') {
+      s.mode = 'live'
+      s.divide = -1
+      s.diagnostic = 0
+      status('')
+    }
+    if (key === 'mode' && value === 'trace') s.style = 0
     if (key === 'mode') {
       s.divide = -1
       status(value === 'trace' ? '準備中…' : '')
@@ -174,7 +190,7 @@ export async function engine(canvas, step, status, changed) {
       if (pt) building = true
     }
     if (key === 'normal') {
-      for (const mat of [...world.opaque, world.wood.material]) {
+      for (const mat of [...world.opaque, world.woodPBR]) {
         mat.userData.onScale ??= mat.normalScale.clone()
         mat.normalScale.copy(mat.userData.onScale).multiplyScalar(s.normal ? 1 : 0)
       }
@@ -184,7 +200,7 @@ export async function engine(canvas, step, status, changed) {
       if (pt.samples >= 1) fx.trace(pt.target, Math.floor(pt.samples), s.denoise)
       return
     }
-    if (['divide', 'exposure', 'grain', 'glow'].includes(key) && !dirty && !active) {
+    if (['divide', 'exposure', 'grain', 'glow', 'ink'].includes(key) && !dirty && !active) {
       sync()
       if (s.mode === 'trace' && pt?.samples >= 1) fx.showTrace()
       else fx.display()

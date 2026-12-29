@@ -39,6 +39,8 @@ try {
   page.setDefaultTimeout(120000)
   await page.goto(origin)
   await page.waitForFunction(() => document.body.dataset.ready)
+  assert.equal(await page.locator('body').getAttribute('data-ready'), 'true', 'WebGL required')
+  assert.equal(page.url(), origin)
   const test = await page.evaluate(async () => {
     const frame = () =>
       new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
@@ -76,11 +78,54 @@ try {
     buttons[4].click()
     const air = await grab()
     buttons[0].click()
-    await frame()
-    return { coating, pom, fog, debug: diff(mask, air) }
+    const photo = await grab()
+    const style = async (name) => {
+      click(`#styles [data-style="${name}"]`)
+      const pixels = await grab()
+      const pressed = document.querySelectorAll('#styles [aria-pressed="true"]')
+      if (pressed.length !== 1 || pressed[0].dataset.style !== name || location.hash !== '#' + name)
+        throw new Error('Style selection or URL mismatch: ' + name)
+      const inked = name === 'toon' || name === 'hybrid'
+      for (const id of ['ink', 'bands']) {
+        if (document.getElementById(id).parentElement.hidden === inked)
+          throw new Error(id + ' visibility mismatch for ' + name)
+      }
+      return pixels
+    }
+    const slider = (id, value) => {
+      const input = document.getElementById(id)
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    const toon = await style('toon')
+    const lowpoly = await style('lowpoly')
+    const hybrid = await style('hybrid')
+    slider('ink', 0)
+    const noInk = await grab()
+    slider('bands', 6)
+    const sixBands = await grab()
+    slider('ink', 1)
+    slider('bands', 3)
+    const restored = await style('photo')
+    if (diff(photo, restored) > 30) throw new Error('Photo did not restore after style changes')
+    return {
+      coating,
+      pom,
+      fog,
+      debug: diff(mask, air),
+      toon: diff(photo, toon),
+      lowpoly: diff(photo, lowpoly),
+      hybrid: diff(photo, hybrid),
+      toonLowpoly: diff(toon, lowpoly),
+      toonHybrid: diff(toon, hybrid),
+      lowpolyHybrid: diff(lowpoly, hybrid),
+      ink: diff(hybrid, noInk),
+      bands: diff(noInk, sixBands),
+    }
   })
   console.log('Changed pixels', test)
-  for (const delta of Object.values(test)) assert(delta > 30)
+  for (const [name, delta] of Object.entries(test))
+    assert(delta > 30, name + ' changed only ' + delta + ' pixels')
   await page.locator('#split').click()
   await page.locator('#boundary').fill('39')
   await page.locator('#split').click()
@@ -91,7 +136,14 @@ try {
   assert.equal(await download.failure(), null)
   console.log('PNG', download.suggestedFilename())
   if (process.env.TRACE_TEST === '1') {
+    await page.locator('#styles [data-style="hybrid"]').click()
+    assert.equal(page.url(), origin + '#hybrid')
     await page.locator('#trace').click()
+    assert.equal(page.url(), origin + '#photo')
+    assert.equal(
+      await page.locator('#styles [aria-pressed="true"]').getAttribute('data-style'),
+      'photo',
+    )
     await page.waitForFunction(
       () => document.querySelector('#progress').textContent.includes('spp'),
       null,

@@ -48,10 +48,16 @@ vec3 lensBlur(vec3 center,float z,float rnd){
 }
 // INSPECT
 // HALATION
+// INK
 void main(){
   if(diagnostic>0 && !isTrace){gl_FragColor=vec4(inspectPixel(),1.);return;}
   float rnd=noise(gl_FragCoord.xy);
   vec3 c=texture2D(beauty,uv0).rgb;
+  if(look>0&&!isTrace){
+    gl_FragColor=vec4(illustration(c)*exposure,1.);
+    #include <colorspace_fragment>
+    return;
+  }
   if(uv0.x>=divide){
     if(!isTrace){
       float z=depth(uv0);
